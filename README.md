@@ -54,6 +54,17 @@ tailscale serve status   # 顯示 https://<機器名>.<tailnet>.ts.net
 第一次使用若 tailnet 尚未啟用 Serve，指令會給一個連結，到 Tailscale 管理頁面啟用即可。
 手機安裝 Tailscale 並登入同一個 tailnet 後開啟該網址，再用「加入主畫面」即可全螢幕使用。
 
+## 指令列工具
+
+`pc_power.py` 是不透過網頁、直接在 Pi 上按電源鍵的小工具：
+
+```bash
+python3 pc_power.py         # 短按 0.5s（開機 / 正常關機）
+python3 pc_power.py force   # 長按 6s（強制關機）
+```
+
+可複製到 `/usr/local/bin/power` 當成 `power` 指令使用。
+
 ## 注意
 
 - 服務執行期間會持續佔用 GPIO17，其他程式要操作同一腳位前請先 `sudo systemctl stop power-web`。
