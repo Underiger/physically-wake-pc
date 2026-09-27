@@ -1,4 +1,4 @@
-# physical-wake-pc
+# physically-wake-pc
 
 用 Raspberry Pi（Zero W 即可）的 GPIO 透過光耦合器模擬按下主機板電源鍵，並提供手機友善的網頁按鈕，搭配 Tailscale 從外網以 HTTPS 安全地遠端開機 / 強制關機。
 
@@ -32,7 +32,7 @@ API（單一端點 `/`）：
 使用者需在 `gpio` 群組內。
 
 ```bash
-git clone https://github.com/Underiger/physical-wake-pc.git ~/power-web
+git clone https://github.com/Underiger/physically-wake-pc.git ~/power-web
 cd ~/power-web
 python3 -m venv --system-site-packages venv   # 沿用系統的 gpiozero
 venv/bin/pip install -r requirements.txt
