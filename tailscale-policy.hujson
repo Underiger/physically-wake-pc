@@ -1,0 +1,46 @@
+// Tailscale 政策檔範本：只讓指定的兩台裝置連到 Pi（tag:power），
+// 其他沒有標籤的裝置之間維持全部互通。
+// 使用方式見 README 的「限制只有指定裝置能連」一節。
+{
+    // Pi 的標籤，只有管理員能套用
+    "tagOwners": {
+        "tag:power": ["autogroup:admin"],
+    },
+
+    // 允許連 Pi 的裝置，填入各自的 Tailscale IP（後台 Machines 頁面可查）
+    "hosts": {
+        "phone":   "100.x.x.x",
+        "macbook": "100.y.y.y",
+    },
+
+    "grants": [
+        // 一般裝置（沒有標籤的）之間維持全部互通
+        {"src": ["*"], "dst": ["autogroup:member"], "ip": ["*"]},
+
+        // Pi 只讓手機和筆電連入
+        {"src": ["phone", "macbook"], "dst": ["tag:power"], "ip": ["*"]},
+    ],
+
+    "ssh": [
+        {
+            "action": "check",
+            "src":    ["autogroup:member"],
+            "dst":    ["autogroup:self"],
+            "users":  ["autogroup:nonroot", "root"],
+        },
+    ],
+
+    // 有標籤的 Pi 不屬於 autogroup:member，因此無法在上面開 Funnel
+    "nodeAttrs": [
+        {
+            "target": ["autogroup:member"],
+            "attr":   ["funnel"],
+        },
+    ],
+
+    // 儲存時自動檢查規則，錯了會拒絕儲存
+    "tests": [
+        {"src": "phone",   "accept": ["tag:power:443"]},
+        {"src": "macbook", "accept": ["tag:power:443", "tag:power:22"]},
+    ],
+}

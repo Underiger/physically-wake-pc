@@ -54,6 +54,32 @@ tailscale serve status   # 顯示 https://<機器名>.<tailnet>.ts.net
 第一次使用若 tailnet 尚未啟用 Serve，指令會給一個連結，到 Tailscale 管理頁面啟用即可。
 手機安裝 Tailscale 並登入同一個 tailnet 後開啟該網址，再用「加入主畫面」即可全螢幕使用。
 
+## 限制只有指定裝置能連（Tailscale ACL）
+
+網頁本身沒有登入驗證，tailnet 內任何裝置都能按開機 / 強制關機。
+用 [`tailscale-policy.hujson`](tailscale-policy.hujson) 把 Pi 限制成只有手機和筆電能連：
+
+1. 把範本裡 `hosts` 的 `100.x.x.x` / `100.y.y.y` 換成手機和筆電的 Tailscale IP
+   （[Machines](https://login.tailscale.com/admin/machines) 頁面可查）。
+2. 到 [Access controls](https://login.tailscale.com/admin/acls/file) 全選取代成修改後的內容並儲存。
+   此時 Pi 還沒有標籤，所有裝置仍連得到，不會被鎖在外面。
+3. 到 Machines 頁面，Pi 那一列點 **⋯ → Edit ACL tags** 加上 `tag:power`，限制才生效。
+
+驗證（在 Pi 上）：
+
+```bash
+tailscale status --json | python3 -c "import json,sys;print(json.load(sys.stdin)['Self']['Tags'])"
+sudo tailscale debug netmap | python3 -c "import json,sys;[print(r['SrcIPs']) for r in json.load(sys.stdin)['PacketFilterRules']]"
+# 應只列出手機和筆電兩個 IP
+```
+
+注意：
+
+- 換手機或筆電後 Tailscale IP 會變，要回來更新 `hosts`，否則新裝置連不上 Pi。
+- 加上標籤的裝置不再歸屬個人帳號，且金鑰不會過期。
+- 這只限制 Tailscale 網路；Pi 的 SSH 在家中區網 IP 上仍可連，網頁只監聽 127.0.0.1 不受影響。
+- 不要開 `tailscale funnel`，那會把網頁公開到整個網際網路。
+
 ## 指令列工具
 
 `pc_power.py` 是不透過網頁、直接在 Pi 上按電源鍵的小工具：
