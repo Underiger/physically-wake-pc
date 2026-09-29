@@ -15,16 +15,19 @@ PC817 pin4 / pin3 ──────── 主機板 PWR_SW 兩腳
 - 深色、RWD 的單頁介面，中央大圓形「開機」按鈕
 - 開機：GPIO17 導通 0.3 秒（短按電源鍵）
 - 強制關機：導通 6 秒（長按電源鍵），需二次確認
+- 鎖定：開機鈕右側的鎖頭鈕，鎖定後伺服器端拒絕開機 / 強制關機（HTTP 423），狀態存在 `state.json`，重開機後仍保留
 - fetch 非同步送出、狀態顯示、前後端防連點（5 秒冷卻）
 - 支援「加入主畫面」全螢幕 Web App
 
-API（單一端點 `/`）：
+API：
 
 | 方法 | Body | 動作 |
 |---|---|---|
-| GET | – | 回傳控制頁面 |
-| POST | 無 或 `{"action":"power"}` | 短按 0.3s |
-| POST | `{"action":"force"}` | 長按 6s |
+| GET `/` | – | 回傳控制頁面 |
+| GET `/state` | – | 回傳 `{"locked": bool}` |
+| POST `/` | 無 或 `{"action":"power"}` | 短按 0.3s |
+| POST `/` | `{"action":"force"}` | 長按 6s |
+| POST `/` | `{"action":"lock"}` / `{"action":"unlock"}` | 鎖定 / 解鎖 |
 
 ## 安裝
 
