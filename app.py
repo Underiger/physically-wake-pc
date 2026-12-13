@@ -2,7 +2,7 @@
 """手機網頁開機按鈕：GPIO17 (Pin 11) -> 470Ω -> PC817 -> PWR_SW
 GET  /                        回傳控制頁面
 GET  /state                   回傳鎖定狀態 {"locked": bool}
-POST /                        短按電源鍵 0.3s（開機）
+POST /                        短按電源鍵 0.5s（開機）
 POST / {"action": "force"}    長按電源鍵 6s（強制關機）
 POST / {"action": "lock"}     鎖定（拒絕 power / force，重開機後仍保留）
 POST / {"action": "unlock"}   解鎖"""
@@ -15,7 +15,7 @@ from flask import Flask, jsonify, request
 from gpiozero import OutputDevice
 
 ACTIONS = {
-    "power": (0.3, "已送出開機訊號"),
+    "power": (0.5, "已送出開機訊號"),
     "force": (6, "已送出強制關機訊號"),
 }
 COOLDOWN_SECONDS = 5
@@ -138,7 +138,7 @@ PAGE = """<!doctype html>
 </style>
 </head>
 <body class="locked">
-  <h1>TOMORI · 遠端開機</h1>
+  <h1>遠端開機</h1>
   <div class="row">
     <button id="btn" type="button" aria-label="開機" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
